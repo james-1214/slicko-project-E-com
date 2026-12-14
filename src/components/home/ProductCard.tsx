@@ -11,9 +11,9 @@ import { PressableScale } from '../common/PressableScale';
 import { ArtImage } from './ArtImage';
 import { HeartButton } from './HeartButton';
 
-type Props = { product: Product; width: number; imageAspect?: number };
+type Props = { product: Product; width: number; imageAspect?: number; /** champagne studio backdrop for the product photo (Home / Explore only) */ studio?: boolean };
 
-export const ProductCard = memo(function ProductCard({ product, width, imageAspect = 1.02 }: Props) {
+export const ProductCard = memo(function ProductCard({ product, width, imageAspect = 1.02, studio }: Props) {
   const theme = useTheme();
   const { colors } = theme;
   const open = () => {
@@ -28,7 +28,7 @@ export const ProductCard = memo(function ProductCard({ product, width, imageAspe
         accessibilityLabel={`${product.name}, ${formatPrice(product.price, product.currency)}`}
       >
         <View style={{ width: width - 8, aspectRatio: imageAspect }}>
-          <ArtImage image={product} icon={TShirt} label={product.name} style={styles.img} />
+          <ArtImage image={product} icon={TShirt} label={product.name} style={styles.img} studio={studio} />
           {product.badge ? (
             <View style={[styles.badge, { backgroundColor: colors.accent }]}>
               <Text style={styles.badgeText}>{product.badge}</Text>

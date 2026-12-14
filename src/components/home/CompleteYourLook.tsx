@@ -5,7 +5,8 @@ import { useMemo, useState } from 'react';
 
 import { useRemote } from '../../hooks/useRemote';
 import { getLookCatalog } from '../../services/home';
-import { addToCart, saveLook } from '../../store/cartLooks';
+import { cartActions } from '../../hooks/useCart';
+import { saveLook } from '../../store/cartLooks';
 import { GUTTER } from '../../theme/spacing';
 import { elevation, useTheme } from '../../theme/theme';
 import type { Product } from '../../types/home';
@@ -37,15 +38,22 @@ export function CompleteYourLook() {
 
   const toggle = (p: Product) => setPicked((cur) => ({ ...cur, [p.slot!]: cur[p.slot!]?.id === p.id ? undefined : p }));
   const remove = (s: Slot) => setPicked((cur) => ({ ...cur, [s]: undefined }));
-  const act = (kind: 'save' | 'bag') => {
+  const act = async (kind: 'save' | 'bag') => {
     if (!chosen.length) return Alert.alert('Pick something first', 'Select at least one item to build your look.');
     const ids = chosen.map((c) => c.id);
     if (kind === 'save') {
       saveLook(ids, total);
       Alert.alert('Look saved', `${chosen.length} items · ${formatPrice(total)}`);
     } else {
-      addToCart(ids);
-      Alert.alert('Added to bag', `${chosen.length} items added.`);
+      // Goes through the cart service (real API, or the labelled dev mock). One at a time so each
+      // response (the full, backend-calculated cart) builds on the previous one.
+      let added = 0;
+      for (const p of chosen) {
+        const ok = await cartActions.add({ productId: p.id, quantity: 1, snapshot: { name: p.name, price: p.price, currency: p.currency, imageUrl: p.imageUrl, imageKey: p.imageKey } });
+        if (ok) added++;
+      }
+      if (added === chosen.length) Alert.alert('Added to bag', `${added} ${added === 1 ? 'item' : 'items'} added.`);
+      else Alert.alert('Couldn’t add everything', `${added} of ${chosen.length} items were added. Please try again.`);
     }
   };
 
@@ -83,7 +91,7 @@ export function CompleteYourLook() {
                 const on = picked[slot]?.id === item.id;
                 return (
                   <PressableScale onPress={() => toggle(item)} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${on ? 'Remove' : 'Add'} ${item.name}, ${formatPrice(item.price)}`} style={[styles.opt, { borderColor: on ? colors.accent : colors.border, borderWidth: on ? 2 : 1 }]}>
-                    <ArtImage image={item} style={styles.optImg} iconSize={22} />
+                    <ArtImage image={item} style={styles.optImg} iconSize={22} studio />
                     <Text numberOfLines={1} style={[styles.optName, { color: colors.textSecondary }]}>{item.name}</Text>
                     <Text style={[styles.optPrice, { color: colors.textPrimary }]}>{formatPrice(item.price, item.currency)}</Text>
                   </PressableScale>

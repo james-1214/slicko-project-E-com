@@ -1,14 +1,23 @@
 import { Storefront } from 'phosphor-react-native';
+import { useState } from 'react';
 import { Image, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { useRemote } from '../../hooks/useRemote';
 import { getBrands } from '../../services/home';
+import type { Brand } from '../../types/home';
 import { GUTTER } from '../../theme/spacing';
 import { useTheme } from '../../theme/theme';
 import { openCollection } from '../../utils/nav';
 import { PressableScale } from '../common/PressableScale';
 import { RemoteSection } from './RemoteSection';
 import { SectionHeader } from './SectionHeader';
+
+/** Shows the brand name if the logo is missing or fails to load. */
+function BrandLogo({ brand, color }: { brand: Brand; color: string }) {
+  const [failed, setFailed] = useState(false);
+  if (!brand.logoUrl || failed) return <Text numberOfLines={2} style={{ color, fontWeight: '700', textAlign: 'center' }}>{brand.name}</Text>;
+  return <Image source={{ uri: brand.logoUrl }} resizeMode="contain" style={styles.logo} accessibilityLabel={brand.name} onError={() => setFailed(true)} />;
+}
 
 /** Authorised brands from the backend only (no invented brand names). */
 export function BrandsGrid() {
@@ -25,7 +34,7 @@ export function BrandsGrid() {
             <View style={styles.grid}>
               {brands.slice(0, 9).map((b) => (
                 <PressableScale key={b.id} onPress={() => openCollection(`brand-${b.id}`, b.name)} accessibilityRole="button" accessibilityLabel={b.name} style={[styles.tile, { width: w, height: w * 0.62, backgroundColor: colors.surface, borderColor: colors.border }]}>
-                  <Image source={{ uri: b.logoUrl }} resizeMode="contain" style={styles.logo} accessibilityLabel={b.name} />
+                  <BrandLogo key={b.logoUrl} brand={b} color={colors.textPrimary} />
                 </PressableScale>
               ))}
             </View>

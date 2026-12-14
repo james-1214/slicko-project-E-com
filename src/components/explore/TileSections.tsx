@@ -22,7 +22,7 @@ function TileRail({ title, icon, fetcher, prefix, w, h, empty, note }: { title: 
       {note ? <Text style={[styles.note, { color: colors.textMuted }]}>{note}</Text> : null}
       <RemoteSection state={state} skeletonHeight={h} empty={{ icon, title: empty }}>
         {(tiles) => (
-          <FlatList data={tiles} horizontal keyExtractor={(t) => t.id} showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER }} ItemSeparatorComponent={() => <View style={{ width: 10 }} />} renderItem={({ item }) => <OverlayCard tile={item} width={w} height={h} icon={icon} onPress={() => openCollection(`${prefix}-${item.id}`, item.name)} />} />
+          <FlatList data={tiles} horizontal keyExtractor={(t) => t.id} showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingVertical: 4 }} ItemSeparatorComponent={() => <View style={{ width: 10 }} />} renderItem={({ item }) => <OverlayCard tile={item} width={w} height={h} icon={icon} onPress={() => openCollection(`${prefix}-${item.id}`, item.name)} />} />
         )}
       </RemoteSection>
     </View>

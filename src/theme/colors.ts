@@ -13,6 +13,9 @@ export const brand = {
   yellow: '#FFB900',
 } as const;
 
+/** Champagne studio backdrop behind product photography (product cards on Home / Explore). Same in light and dark. */
+export const studioBackdrop = { start: '#E9DFD1', end: '#D8C9B8' } as const;
+
 /** Official brand gradient. Order is fixed: Blue → Purple → Pink → Orange → Yellow. */
 export const brandGradient = [
   brand.blue,

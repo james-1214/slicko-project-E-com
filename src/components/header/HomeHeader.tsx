@@ -20,7 +20,7 @@ export const useHomeHeaderHeight = () => useSafeAreaInsets().top + TOP_BLOCK_H +
 
 type Props = { scrollY: SharedValue<number> };
 
-function HeaderIcon({ icon: I, label, onPress, dot }: { icon: typeof Bell; label: string; onPress: () => void; dot?: boolean }) {
+export function HeaderIcon({ icon: I, label, onPress, dot }: { icon: typeof Bell; label: string; onPress: () => void; dot?: boolean }) {
   const { colors } = useTheme();
   return (
     <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={6} style={styles.hIcon}>

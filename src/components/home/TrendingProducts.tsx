@@ -5,5 +5,5 @@ import { openCollection } from '../../utils/nav';
 import { ProductRail } from './ProductRail';
 
 export const TrendingProducts = () => (
-  <ProductRail title="Trending Products" icon={Flame} fetcher={getTrending} onViewAll={() => openCollection('trending', 'Trending Products')} emptyTitle="Nothing trending yet" />
+  <ProductRail title="Trending Products" icon={Flame} fetcher={getTrending} onViewAll={() => openCollection('trending', 'Trending Products')} emptyTitle="Nothing trending yet" studio />
 );

@@ -1,4 +1,4 @@
-import { Compass, Heart, House, ShoppingBag, User } from 'phosphor-react-native';
+import { Compass, House, PlayCircle, ShoppingBag, User } from 'phosphor-react-native';
 import type { Icon } from 'phosphor-react-native';
 import { ComponentProps, memo, useEffect } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -7,8 +7,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Tabs } from 'expo-router';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
+import { CartBadge } from '../cart/CartBadge';
+import { useCartCount } from '../../hooks/useCartCount';
 import { TAB_CENTER_OVERHANG, TAB_PILL_HEIGHT, useTabBarMetrics } from '../../hooks/useTabBarMetrics';
-import { brandGradient, brandGradientLocations } from '../../theme/colors';
+import { brand } from '../../theme/colors';
 import { elevation, useTheme } from '../../theme/theme';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
@@ -17,18 +19,22 @@ type TabDef = { label: string; icon: Icon };
 /** Route name → presentation. Order is defined by the <Tabs.Screen> order in the layout. */
 const TABS: Record<string, TabDef> = {
   home: { label: 'Home', icon: House },
+  vibes: { label: 'Vibes', icon: PlayCircle },
   explore: { label: 'Explore', icon: Compass },
   cart: { label: 'Cart', icon: ShoppingBag },
-  wishlist: { label: 'Wishlist', icon: Heart },
   profile: { label: 'Profile', icon: User },
 };
+/** The raised centre item. Wishlist and Notifications are reached from the header, not the bar. */
+const CENTER_ROUTE = 'explore';
+/** Brand orange gradient (pink → orange → yellow): no blue/purple in navigation. */
+const CENTER_GRADIENT = [brand.gradientPink, brand.orange, brand.yellow] as const;
 
 const CENTER_SIZE = 62;
 const SPRING = { damping: 13, stiffness: 240, mass: 0.7 };
 
-type ItemProps = { def: TabDef; focused: boolean; onPress: () => void; onLongPress: () => void; a11yIndex: string };
+type ItemProps = { badge?: number; def: TabDef; focused: boolean; onPress: () => void; onLongPress: () => void; a11yIndex: string };
 
-const RegularTab = memo(function RegularTab({ def, focused, onPress, onLongPress, a11yIndex }: ItemProps) {
+const RegularTab = memo(function RegularTab({ badge, def, focused, onPress, onLongPress, a11yIndex }: ItemProps) {
   const { colors, typography } = useTheme();
   const lift = useSharedValue(focused ? 1 : 0);
   useEffect(() => {
@@ -52,6 +58,7 @@ const RegularTab = memo(function RegularTab({ def, focused, onPress, onLongPress
     >
       <Animated.View style={iconStyle}>
         <IconCmp size={25} weight={focused ? 'bold' : 'regular'} color={focused ? colors.accent : colors.textMuted} />
+        {badge ? <CartBadge count={badge} /> : null}
       </Animated.View>
       <Text style={[typography.tabLabel, { color: focused ? colors.accent : colors.textMuted, marginTop: 3 }]}>{def.label}</Text>
       <Animated.View style={[styles.dot, { backgroundColor: colors.accent }, dotStyle]} />
@@ -59,7 +66,7 @@ const RegularTab = memo(function RegularTab({ def, focused, onPress, onLongPress
   );
 });
 
-/** Raised centre button — official brand gradient. */
+/** Raised centre button — brand orange gradient. */
 const CenterTab = memo(function CenterTab({ def, focused, onPress, onLongPress, a11yIndex }: ItemProps) {
   const { colors, typography } = useTheme();
   const s = useSharedValue(1);
@@ -88,8 +95,7 @@ const CenterTab = memo(function CenterTab({ def, focused, onPress, onLongPress, 
       <Animated.View style={[styles.centerBtn, { shadowColor: colors.accent }, btn]}>
         <View style={[styles.centerClip, { borderColor: colors.pill }]}>
           <LinearGradient
-            colors={brandGradient}
-            locations={brandGradientLocations}
+            colors={CENTER_GRADIENT}
             start={{ x: 0, y: 1 }}
             end={{ x: 1, y: 0 }}
             style={StyleSheet.absoluteFill}
@@ -106,12 +112,14 @@ export function FloatingTabBar({ state, descriptors: _descriptors, emitter, navi
   const theme = useTheme();
   const { colors } = theme;
   const { pillHeight, sideMargin, bottomOffset } = useTabBarMetrics();
+  const cartCount = useCartCount();
 
   const routes = state.routes.filter((r) => TABS[r.name]);
 
   const itemProps = (route: (typeof routes)[number], i: number): ItemProps => {
     const focused = state.routes[state.index]?.key === route.key;
     return {
+      badge: route.name === 'cart' ? cartCount : undefined,
       def: TABS[route.name],
       focused,
       a11yIndex: `${i + 1} of ${routes.length}`,
@@ -137,7 +145,7 @@ export function FloatingTabBar({ state, descriptors: _descriptors, emitter, navi
         style={[styles.pill, elevation(theme, 3), { height: pillHeight, backgroundColor: colors.pill, borderColor: colors.border }]}
       >
         {routes.map((route, i) =>
-          route.name === 'cart' ? (
+          route.name === CENTER_ROUTE ? (
             <View key={route.key} style={styles.item} /> // spacer under the raised button
           ) : (
             <RegularTab key={route.key} {...itemProps(route, i)} />
@@ -145,7 +153,7 @@ export function FloatingTabBar({ state, descriptors: _descriptors, emitter, navi
         )}
       </View>
       {routes.map((route, i) =>
-        route.name === 'cart' ? (
+        route.name === CENTER_ROUTE ? (
           <View key={route.key} pointerEvents="box-none" style={styles.centerOverlay}>
             <CenterTab {...itemProps(route, i)} />
           </View>

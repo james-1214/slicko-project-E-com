@@ -23,7 +23,7 @@ export function RecommendationsGrid() {
         {(items) => (
           <View style={styles.grid}>
             {items.slice(0, 6).map((p) => (
-              <ProductCard key={p.id} product={p} width={w} imageAspect={0.92} />
+              <ProductCard key={p.id} product={p} width={w} imageAspect={0.92} studio />
             ))}
           </View>
         )}

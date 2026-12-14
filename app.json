@@ -32,7 +32,21 @@
           "imageWidth": 1,
           "resizeMode": "contain"
         }
-      ]
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "SLICKO uses your location to show delivery options for your area and to pick a delivery address on the map."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "SLICKO uses your photo library so you can choose a photo for Virtual Try-On.",
+          "cameraPermission": "SLICKO uses your camera so you can take a photo for Virtual Try-On."
+        }
+      ],
+      "expo-status-bar"
     ],
     "scheme": "slicko",
     "backgroundColor": "#FBFBFB"

@@ -27,13 +27,19 @@ export default function RootLayout() {
         <Stack.Screen name="welcome" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="search" options={{ animation: 'slide_from_right', gestureEnabled: true }} />
-        <Stack.Screen name="notifications" options={{ animation: 'slide_from_right', gestureEnabled: true }} />
         <Stack.Screen name="product/[id]" options={{ animation: 'slide_from_right', gestureEnabled: true }} />
         <Stack.Screen name="reel/[id]" options={{ animation: 'slide_from_bottom', gestureEnabled: true }} />
         <Stack.Screen name="discover/style-match" options={{ animation: 'slide_from_right', gestureEnabled: true }} />
         <Stack.Screen name="discover/battles" options={{ animation: 'slide_from_right', gestureEnabled: true }} />
         <Stack.Screen name="discover/moodboard" options={{ animation: 'slide_from_right', gestureEnabled: true }} />
         <Stack.Screen name="discover/shop-the-reel" options={{ animation: 'slide_from_right', gestureEnabled: true }} />
+        <Stack.Screen name="checkout/address" options={{ animation: 'slide_from_right', gestureEnabled: true }} />
+        <Stack.Screen name="checkout/address-form" options={{ animation: 'slide_from_right', gestureEnabled: true }} />
+        <Stack.Screen name="checkout/address-map" options={{ animation: 'slide_from_right', gestureEnabled: true }} />
+        <Stack.Screen name="checkout/summary" options={{ animation: 'slide_from_right', gestureEnabled: true }} />
+        <Stack.Screen name="checkout/payment" options={{ animation: 'slide_from_right', gestureEnabled: true }} />
+        {/* No swipe-back: returning to payment after an order exists would invite a duplicate attempt. */}
+        <Stack.Screen name="checkout/confirmation" options={{ animation: 'fade', gestureEnabled: false }} />
       </Stack>
     </SafeAreaProvider>
   );

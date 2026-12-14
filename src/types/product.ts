@@ -4,6 +4,7 @@ export type ProductSummary = {
   price: number;
   currency: string;
   imageUrl: string | null;
+  imageKey?: string;
   collectionLabel?: string;
 };
 

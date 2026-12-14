@@ -26,7 +26,7 @@ export function RecentlyViewed() {
         ItemSeparatorComponent={() => <View style={{ width: 10 }} />}
         renderItem={({ item }) => (
           <View>
-            <ProductCard product={item} width={w} />
+            <ProductCard product={item} width={w} studio />
             <PressableScale onPress={() => forgetViewed(item.id)} accessibilityRole="button" accessibilityLabel={`Remove ${item.name} from history`} hitSlop={8} style={styles.x}>
               <X size={12} weight="bold" color="#fff" />
             </PressableScale>

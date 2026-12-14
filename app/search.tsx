@@ -8,7 +8,7 @@ import { BottomSheet } from '../src/components/common/BottomSheet';
 import { EmptyState } from '../src/components/common/EmptyState';
 import { IconButton } from '../src/components/common/IconButton';
 import { PressableScale } from '../src/components/common/PressableScale';
-import { SafeImage } from '../src/components/common/SafeImage';
+import { ArtImage } from '../src/components/home/ArtImage';
 import { ScreenHeader } from '../src/components/common/ScreenHeader';
 import { Skeleton } from '../src/components/common/Skeleton';
 import { useProductSearch } from '../src/hooks/useProductSearch';
@@ -48,7 +48,7 @@ function ResultCard({ item }: { item: ProductSummary }) {
       accessibilityLabel={`${item.name}, ${formatPrice(item.price, item.currency)}`}
       onPress={() => router.push({ pathname: '/product/[id]', params: { id: item.id } })}
     >
-      <SafeImage uri={item.imageUrl} label={item.name} style={styles.cardImg} />
+      <ArtImage image={{ imageUrl: item.imageUrl, imageKey: item.imageKey }} label={item.name} style={styles.cardImg} />
       <Text numberOfLines={2} style={[typography.body, { color: colors.textPrimary, marginTop: 8, fontWeight: '600' }]}>{item.name}</Text>
       <Text style={[typography.body, { color: colors.accent, fontWeight: '700' }]}>{formatPrice(item.price, item.currency)}</Text>
     </PressableScale>

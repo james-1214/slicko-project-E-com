@@ -25,7 +25,7 @@ const TARGET: Record<ShortcutId, string> = { 'for-you': 'hero', outfits: 'fit', 
 
 export default function ExploreScreen() {
   const { colors } = useTheme();
-  const { contentInset } = useTabBarMetrics();
+  const { screenBottomInset } = useTabBarMetrics();
   const { t, reveal, running, skip } = useExploreEntrance();
   const [active, setActive] = useState<ShortcutId>('for-you');
   const [refreshing, setRefreshing] = useState(false);
@@ -61,7 +61,7 @@ export default function ExploreScreen() {
           <ScrollView
             ref={scroll}
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: contentInset }}
+            contentContainerStyle={{ paddingBottom: screenBottomInset }}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.accent]} tintColor={colors.accent} />}
             scrollEnabled={!running}
           >

@@ -17,9 +17,9 @@ export function useRailCardWidth() {
   return Math.floor((width - GUTTER - GAP * Math.floor(visible)) / visible);
 }
 
-type Props = { title: string; icon: Icon; fetcher: () => Promise<Product[]>; onViewAll: () => void; emptyTitle: string };
+type Props = { title: string; icon: Icon; fetcher: () => Promise<Product[]>; onViewAll: () => void; emptyTitle: string; studio?: boolean };
 
-export function ProductRail({ title, icon, fetcher, onViewAll, emptyTitle }: Props) {
+export function ProductRail({ title, icon, fetcher, onViewAll, emptyTitle, studio }: Props) {
   const state = useRemote(fetcher);
   const w = useRailCardWidth();
   return (
@@ -36,7 +36,7 @@ export function ProductRail({ title, icon, fetcher, onViewAll, emptyTitle }: Pro
             ItemSeparatorComponent={() => <View style={{ width: GAP }} />}
             initialNumToRender={4}
             windowSize={5}
-            renderItem={({ item }) => <ProductCard product={item} width={w} />}
+            renderItem={({ item }) => <ProductCard product={item} width={w} studio={studio} />}
           />
         )}
       </RemoteSection>

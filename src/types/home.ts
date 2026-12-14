@@ -13,6 +13,9 @@ export type Product = Img & {
   currency: string;
   badge?: ProductBadge;
   slot?: 'clothing' | 'footwear' | 'bags' | 'accessories';
+  /** Original category slug when sourced from an external/demo catalogue. */
+  category?: string;
+  rating?: number;
 };
 export type Occasion = Img & { id: string; name: string };
 export type Banner = Img & { id: string; title: string; subtitle: string; cta: string; collection: string };

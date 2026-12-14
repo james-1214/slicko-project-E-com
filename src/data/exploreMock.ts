@@ -34,7 +34,7 @@ export const mockCreators: Creator[] = [
   { id: 'cr1', name: 'Studio Aria', handle: '@studio.aria', looks: 24, imageKey: 'x-look-brunch' }, { id: 'cr2', name: 'Kabir & Co', handle: '@kabir.co', looks: 18, imageKey: 'x-aes-oldmoney' },
   { id: 'cr3', name: 'The Thread Edit', handle: '@threadedit', looks: 31, imageKey: 'x-aes-street' }, { id: 'cr4', name: 'Mira Styles', handle: '@mira.styles', looks: 12, imageKey: 'x-look-night' },
 ];
-const F = (slot: FitSlot, id: string, name: string, price: number): FitProduct => ({ ...P(id, name, price, slot === 'shoes' ? 'cat-footwear' : slot === 'bags' ? 'cat-bags' : 'prod-casual-jacket'), fitSlot: slot });
+const F = (slot: FitSlot, id: string, name: string, price: number): FitProduct => ({ ...P(id, name, price, slot === 'shoes' ? 'cat-footwear' : slot === 'bags' ? 'cat-bags' : slot === 'watches' ? 'cat-watches' : undefined), fitSlot: slot });
 export const mockFit: FitProduct[] = [
   F('shoes', 'fs1', 'Chunky Sneakers', 3299), F('shoes', 'fs2', 'Leather Loafers', 3899), F('shoes', 'fs3', 'Strappy Heels', 2799),
   F('bags', 'fb1', 'Structured Handbag', 4599), F('bags', 'fb2', 'Mini Crossbody', 2399), F('bags', 'fb3', 'Canvas Tote', 1499),

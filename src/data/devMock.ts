@@ -33,7 +33,7 @@ export const mockTrending: Product[] = [
 export const mockBestSellers: Product[] = [
   P('b1', 'Classic Trench Coat', 5499, { badge: 'Bestseller', imageKey: 'prod-casual-jacket' }),
   P('b2', 'Slim Fit Chinos', 1799, { badge: 'Bestseller', imageKey: 'prod-casual-jacket' }),
-  P('b3', 'Satin Slip Dress', 2799, { badge: 'Bestseller', imageKey: 'prod-ethnicwear' }),
+  P('b3', 'Satin Slip Dress', 2799, { badge: 'Bestseller', imageKey: 'prod-floral-dress' }),
   P('b4', 'Leather Tote', 4299, { badge: 'Bestseller', imageKey: 'cat-bags' }),
   P('b5', 'Everyday Sneakers', 2999, { badge: 'Bestseller', imageKey: 'cat-footwear' }),
 ];

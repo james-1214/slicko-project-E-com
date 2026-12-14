@@ -38,7 +38,7 @@ export function CompleteTheFit() {
       </ScrollView>
       <RemoteSection state={state} skeletonHeight={w * 1.4} empty={{ icon: Watch, title: 'Matching products coming soon' }}>
         {() => (
-          <FlatList data={items} horizontal keyExtractor={(p) => p.id} showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER - 2, paddingVertical: 4 }} ItemSeparatorComponent={() => <View style={{ width: 10 }} />} ListEmptyComponent={<Text style={{ color: colors.textMuted, paddingHorizontal: 4 }}>Nothing in {label.toLowerCase()} yet.</Text>} renderItem={({ item }) => <ProductCard product={item} width={w} />} />
+          <FlatList data={items} horizontal keyExtractor={(p) => p.id} showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER - 2, paddingVertical: 4 }} ItemSeparatorComponent={() => <View style={{ width: 10 }} />} ListEmptyComponent={<Text style={{ color: colors.textMuted, paddingHorizontal: 4 }}>Nothing in {label.toLowerCase()} yet.</Text>} renderItem={({ item }) => <ProductCard product={item} width={w} studio />} />
         )}
       </RemoteSection>
     </View>

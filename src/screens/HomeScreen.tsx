@@ -1,7 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { ReactNode, useCallback, useState } from 'react';
-import { ActivityIndicator, Platform, RefreshControl, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
+import { ActivityIndicator, Platform, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
 import { BestSellers } from '../components/home/BestSellers';
 import { BrandsGrid } from '../components/home/BrandsGrid';
@@ -20,7 +19,7 @@ import { ReviewsGallery } from '../components/home/ReviewsGallery';
 import { RewardsDashboard } from '../components/home/RewardsDashboard';
 import { StayConnected } from '../components/home/StayConnected';
 import { TrendingProducts } from '../components/home/TrendingProducts';
-import { HomeHeader, useHomeHeaderHeight } from '../components/header/HomeHeader';
+import { useGlobalHeaderMetrics } from '../components/header/GlobalHeader';
 import { RefreshContext } from '../hooks/useRemote';
 import { useTabBarMetrics } from '../hooks/useTabBarMetrics';
 import { useTheme } from '../theme/theme';
@@ -29,15 +28,10 @@ const Block = ({ children }: { children: ReactNode }) => <View style={styles.blo
 
 export default function HomeScreen() {
   const { colors } = useTheme();
-  const headerH = useHomeHeaderHeight();
-  const { contentInset } = useTabBarMetrics();
-  const scrollY = useSharedValue(0);
+  const { contentTop: headerH } = useGlobalHeaderMetrics();
+  const { screenBottomInset } = useTabBarMetrics();
   const [refreshing, setRefreshing] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
-
-  const onScroll = useAnimatedScrollHandler((e) => {
-    scrollY.value = e.contentOffset.y;
-  });
 
   // Bumping the key makes every section refetch from its service.
   const onRefresh = useCallback(() => {
@@ -50,11 +44,9 @@ export default function HomeScreen() {
     <View style={styles.root}>
       <LinearGradient colors={[colors.canvasTop, colors.canvasBottom]} style={StyleSheet.absoluteFill} />
       <RefreshContext.Provider value={refreshKey}>
-        <Animated.ScrollView
-          onScroll={onScroll}
-          scrollEventThrottle={16}
+        <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingTop: headerH + 4, paddingBottom: contentInset }}
+          contentContainerStyle={{ paddingTop: headerH, paddingBottom: screenBottomInset }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} progressViewOffset={headerH} colors={[colors.accent]} tintColor="transparent" />}
         >
           <Block><HeroCarousel /></Block>
@@ -74,7 +66,7 @@ export default function HomeScreen() {
           <Block><RewardsDashboard /></Block>
           <Block><StayConnected /></Block>
           <NewsletterCampaign />
-        </Animated.ScrollView>
+        </ScrollView>
       </RefreshContext.Provider>
 
       {Platform.OS === 'ios' && refreshing ? (
@@ -82,8 +74,6 @@ export default function HomeScreen() {
           <ActivityIndicator color={colors.accent} />
         </View>
       ) : null}
-
-      <HomeHeader scrollY={scrollY} />
     </View>
   );
 }
