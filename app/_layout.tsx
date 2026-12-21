@@ -32,6 +32,7 @@ export default function RootLayout() {
         <Stack.Screen name="profile/[slug]" options={{ animation: 'slide_from_right', gestureEnabled: true }} />
         <Stack.Screen name="product/[id]" options={{ animation: 'slide_from_right', gestureEnabled: true }} />
         <Stack.Screen name="reel/[id]" options={{ animation: 'slide_from_bottom', gestureEnabled: true }} />
+        <Stack.Screen name="combo/[reelId]" options={{ animation: 'slide_from_right', gestureEnabled: true }} />
         <Stack.Screen name="discover/style-match" options={{ animation: 'slide_from_right', gestureEnabled: true }} />
         <Stack.Screen name="discover/battles" options={{ animation: 'slide_from_right', gestureEnabled: true }} />
         <Stack.Screen name="discover/moodboard" options={{ animation: 'slide_from_right', gestureEnabled: true }} />
