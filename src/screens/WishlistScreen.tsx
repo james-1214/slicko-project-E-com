@@ -1,6 +1,6 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { ArrowLeft, Cards, Handbag, Heart, ShareNetwork, Trash } from 'phosphor-react-native';
+import { SimilarIcon } from '../components/common/SimilarIcon';
 import { useEffect, useRef, useState } from 'react';
 import { Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { SharedValue, useAnimatedScrollHandler, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring, ZoomOut } from 'react-native-reanimated';
@@ -28,7 +28,7 @@ const ROW_GAP = 14; // card margins between rows (approx.), used to estimate whe
  * tilts gently toward / away from you depending on where it is on the screen while you scroll.
  */
 function Card({ id, index, scrollY, viewH, onSimilar }: { id: string; index: number; scrollY: SharedValue<number>; viewH: number; onSimilar: (s: Similar) => void }) {
-  const { colors, typography } = useTheme();
+  const { colors, typography, isDark } = useTheme();
   const reduced = useReducedMotion();
   const [p, setP] = useState<ProductDetails | null>(null);
   const [note, setNote] = useState('');
@@ -107,12 +107,12 @@ function Card({ id, index, scrollY, viewH, onSimilar }: { id: string; index: num
           {p?.mrp && p.mrp > p.price ? <Text style={[typography.caption, { color: brand.orange, fontWeight: '700' }]}>{p.discountPercent ?? Math.round((1 - p.price / p.mrp) * 100)}% OFF</Text> : null}
         </View>
       </PressableScale>
-      <View style={[styles.tools, { backgroundColor: colors.surfaceMuted }]}>
+      <View style={[styles.tools, { backgroundColor: isDark ? '#11152A' : '#F7F7FA' }]}>
         <PressableScale onPress={() => wishlistStore.remove(id)} accessibilityLabel="Remove from wishlist" style={styles.tool}>
           <Trash size={17} color={colors.accent} />
         </PressableScale>
         <PressableScale onPress={similar} accessibilityLabel="Similar products" style={styles.tool}>
-          <Cards size={17} color={colors.textPrimary} />
+          <SimilarIcon size={19} color={colors.textPrimary} />
         </PressableScale>
         <PressableScale onPress={() => p && (sharedStore.touch(id), Share.share({ message: `${p.name}, ${formatPrice(p.price, p.currency)} on SLICKO` }))} accessibilityLabel="Share product" style={styles.tool}>
           <ShareNetwork size={17} color={colors.textPrimary} />
@@ -123,7 +123,7 @@ function Card({ id, index, scrollY, viewH, onSimilar }: { id: string; index: num
 }
 
 export default function WishlistScreen() {
-  const { colors, typography } = useTheme();
+  const { colors, typography, isDark } = useTheme();
   const { items, hydrated } = wishlistStore.use();
   const { height } = useWindowDimensions();
   const { contentTop } = useGlobalHeaderMetrics();
@@ -136,7 +136,7 @@ export default function WishlistScreen() {
 
   return (
     <View style={styles.root}>
-      <LinearGradient colors={[colors.canvasTop, colors.canvasBottom]} style={StyleSheet.absoluteFill} />
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: isDark ? '#090B18' : '#FFFFFF' }]} />
       {/* The floating global header sits on top of this screen, so the back bar starts below it. */}
       <View style={[styles.bar, { paddingTop: contentTop }]}>
         <IconButton icon={ArrowLeft} label="Go back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/home'))} />

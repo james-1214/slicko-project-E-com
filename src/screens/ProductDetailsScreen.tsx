@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { CheckCircle, CloudSlash, Prohibit, WarningCircle } from 'phosphor-react-native';
+import { CheckCircle, CloudSlash, Prohibit, Star, WarningCircle } from 'phosphor-react-native';
 import { ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
@@ -222,9 +222,20 @@ export default function ProductDetailsScreen() {
           loading={loading}
           topInset={insets.top}
           resetKey={`${id}:${colourId ?? ''}:${product ? 1 : 0}`}
-          overlay={product ? <MoreLikeThis onPress={goSimilar} scrolled={scrolled} /> : undefined}
+          overlay={product ? (
+            <View style={{ alignItems: 'flex-end', gap: 8 }}>
+              <MoreLikeThis onPress={goSimilar} scrolled={scrolled} />
+              {product.rating ? (
+                <View style={[styles.rate, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                  <Text style={[styles.rateText, { color: colors.textPrimary }]}>{product.rating.toFixed(1)}</Text>
+                  <Star size={13} weight="fill" color="#FF5A00" />
+                  {product.reviewCount ? <><View style={[styles.rateDivider, { backgroundColor: colors.border }]} /><Text style={[styles.rateText, { color: colors.textSecondary, fontWeight: '600' }]}>{product.reviewCount}</Text></> : null}
+                </View>
+              ) : null}
+            </View>
+          ) : undefined}
         />
-        {product ? <ProductActions id={product.id} name={product.name} onSimilar={() => setSheet(true)} /> : null}
+        {product ? <ProductActions id={product.id} name={product.name} onSimilar={() => setSheet(true)} getPhotoRect={() => galleryRef.current?.measure() ?? Promise.resolve(null)} /> : null}
         {product ? <SimilarStrip productId={product.id} category={product.category} current={{ imageUrl: images[0] ?? hint?.imageUrl ?? null, imageKey: images.length ? undefined : hint?.imageKey }} /> : null}
 
         {loading ? (
@@ -292,5 +303,8 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   offline: { marginHorizontal: GUTTER, marginBottom: 8, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12 },
   offlineText: { color: '#fff', fontWeight: '700', fontSize: 12.5, textAlign: 'center' },
+  rate: { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 10, borderWidth: StyleSheet.hairlineWidth * 2, paddingHorizontal: 10, paddingVertical: 5 },
+  rateText: { fontSize: 13, fontWeight: '800' },
+  rateDivider: { width: 1, height: 14 },
   toast: { position: 'absolute', alignSelf: 'center', maxWidth: '92%', flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 22, borderWidth: 1, zIndex: 40 },
 });

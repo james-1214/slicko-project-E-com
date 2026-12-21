@@ -1,8 +1,8 @@
 import { Heart } from 'phosphor-react-native';
 import { useNavigation } from 'expo-router';
-import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { Modal, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import { ComponentRef, ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { Modal, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import Animated, { cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
 import { brand } from '../../theme/colors';
 import { clamp01 } from '../explore/entranceMath';
@@ -15,7 +15,7 @@ const targets: Target[] = [];
 
 /** True while the screen this component lives in is focused. Outside any screen (e.g. a shared layout) it stays true. */
 function useScreenFocused(): boolean {
-  let nav: { isFocused: () => boolean; addListener: (e: 'focus' | 'blur', cb: () => void) => () => void } | null = null;
+  let nav = null as { isFocused: () => boolean; addListener: (e: 'focus' | 'blur', cb: () => void) => () => void } | null;
   try {
     nav = useNavigation() as unknown as typeof nav;
   } catch {
@@ -41,8 +41,9 @@ function useScreenFocused(): boolean {
  * screen's icon counts, so a header hidden behind another screen is never used.
  */
 export function WishlistTarget({ children }: { children: ReactNode }) {
-  const ref = useRef<View>(null);
+  const ref = useRef<ComponentRef<typeof View>>(null);
   const s = useSharedValue(1);
+  const plus = useSharedValue(0);
   const focused = useScreenFocused();
   useEffect(() => {
     if (!focused) return;
@@ -50,6 +51,8 @@ export function WishlistTarget({ children }: { children: ReactNode }) {
       measure: () => new Promise((res) => (ref.current ? ref.current.measureInWindow((x, y, w, h) => res(w || h ? { x: x + w / 2, y: y + h / 2 } : null)) : res(null))),
       pulse: () => {
         s.value = withSequence(withSpring(1.4, { damping: 5, stiffness: 520 }), withSpring(0.9, { damping: 7 }), withSpring(1, { damping: 10 }));
+        plus.value = 0;
+        plus.value = withSequence(withTiming(1, { duration: 260 }), withDelay(650, withTiming(2, { duration: 300 })));
       },
     };
     targets.push(target);
@@ -57,28 +60,41 @@ export function WishlistTarget({ children }: { children: ReactNode }) {
       const i = targets.indexOf(target);
       if (i >= 0) targets.splice(i, 1);
     };
-  }, [focused, s]);
+  }, [focused, s, plus]);
   const anim = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
+  // "+1" floats up off the icon when a heart lands (0 hidden → 1 shown → 2 faded out)
+  const badge = useAnimatedStyle(() => ({
+    opacity: plus.value <= 1 ? plus.value : 2 - plus.value,
+    transform: [{ translateY: plus.value <= 1 ? 6 - plus.value * 8 : -2 - (plus.value - 1) * 8 }, { scale: 0.7 + Math.min(plus.value, 1) * 0.3 }],
+  }));
   return (
     <Animated.View ref={ref} collapsable={false} style={anim}>
       {children}
+      <Animated.View pointerEvents="none" style={[styles.plus, badge]}>
+        <Text style={styles.plusText}>+1</Text>
+      </Animated.View>
     </Animated.View>
   );
 }
 
 const DURATION = 820;
+const BIG_DURATION = 1150;
+/** Ghost hearts left behind the flying heart: older ones are bigger and fainter (like Myntra's heart trail). */
 const TRAIL = [0.05, 0.1, 0.15, 0.2, 0.26];
-const TRAIL_COLORS = [brand.gradientPink, brand.orange, brand.yellow, brand.gradientPink, brand.orange];
 
 /**
  * Add-to-wishlist flight: a heart pops off the button, rushes along an arc (leaving a glowing trail) into the
  * wishlist icon, which bounces as it catches it. With no wishlist icon on screen (e.g. product page) the heart
  * rises and bursts in place instead.
  */
-function FlyingHeart({ from, to, onDone }: { from: Point; to: Point; onDone: () => void }) {
+function FlyingHeart({ from, to, big, onDone }: { from: Point; to: Point; big?: boolean; onDone: () => void }) {
   const { width: W, height: H } = useWindowDimensions();
   const p = useSharedValue(0);
-  const root = useRef<View>(null);
+  const root = useRef<ComponentRef<typeof View>>(null);
+  const dur = big ? BIG_DURATION : DURATION;
+  // `lead` = share of the animation spent popping in place (big hearts hold at the photo for a moment first)
+  const lead = big ? 0.3 : 0.12;
+  const span = 0.92 - lead;
   const [origin, setOrigin] = useState<Point | null>(null);
 
   // The modal's own top-left in window coordinates, so we never depend on status-bar handling differences.
@@ -86,8 +102,8 @@ function FlyingHeart({ from, to, onDone }: { from: Point; to: Point; onDone: () 
 
   useEffect(() => {
     if (!origin) return;
-    p.value = withTiming(1, { duration: DURATION, easing: Easing.linear });
-    const t = setTimeout(onDone, DURATION + 60);
+    p.value = withTiming(1, { duration: dur, easing: Easing.linear });
+    const t = setTimeout(onDone, dur + 60);
     return () => {
       clearTimeout(t);
       cancelAnimation(p);
@@ -103,7 +119,7 @@ function FlyingHeart({ from, to, onDone }: { from: Point; to: Point; onDone: () 
   const y2 = to.y - oy;
   const x1 = (x0 + x2) / 2 - 50;
   const y1 = Math.min(y0, y2) - 110;
-  const S = 30;
+  const S = big ? 56 : 30;
 
   const at = (t: number) => {
     'worklet';
@@ -117,10 +133,10 @@ function FlyingHeart({ from, to, onDone }: { from: Point; to: Point; onDone: () 
   };
 
   const heart = useAnimatedStyle(() => {
-    const t = ease((p.value - 0.12) / 0.8);
+    const t = ease((p.value - lead) / span);
     const q = at(t);
-    const pop = p.value < 0.12 ? 1 + 0.5 * Math.sin((p.value / 0.12) * Math.PI) : 1;
-    const scale = pop * (1 - 0.45 * t);
+    const pop = big ? (p.value < lead ? 0.2 + 1.1 * ease(p.value / lead) : 1.3) : p.value < lead ? 1 + 0.5 * Math.sin((p.value / lead) * Math.PI) : 1;
+    const scale = pop * (1 - (big ? 0.7 : 0.45) * t);
     return {
       opacity: p.value < 0.02 ? 0 : 1 - clamp01((p.value - 0.9) / 0.1),
       transform: [{ translateX: q.x - S / 2 }, { translateY: q.y - S / 2 }, { rotate: `${Math.sin(t * Math.PI * 2) * 18}deg` }, { scale }],
@@ -128,8 +144,8 @@ function FlyingHeart({ from, to, onDone }: { from: Point; to: Point; onDone: () 
   });
   // Rings: one where the heart leaves, one where it lands.
   const ringA = useAnimatedStyle(() => {
-    const k = clamp01(p.value / 0.28);
-    return { opacity: 0.7 * (1 - k) * (p.value < 0.3 ? 1 : 0), transform: [{ translateX: x0 - 22 }, { translateY: y0 - 22 }, { scale: 0.4 + k * 1.2 }] };
+    const k = clamp01(p.value / (lead + 0.16));
+    return { opacity: 0.7 * (1 - k) * (p.value < lead + 0.18 ? 1 : 0), transform: [{ translateX: x0 - 22 }, { translateY: y0 - 22 }, { scale: 0.4 + k * 1.2 }] };
   });
   const ringB = useAnimatedStyle(() => {
     const k = clamp01((p.value - 0.86) / 0.14);
@@ -143,7 +159,7 @@ function FlyingHeart({ from, to, onDone }: { from: Point; to: Point; onDone: () 
           <>
             <Animated.View style={[styles.ring, ringA]} />
             {TRAIL.map((lag, i) => (
-              <TrailDot key={i} lag={lag} i={i} p={p} at={at} ease={ease} />
+              <TrailDot key={i} lag={lag} i={i} p={p} at={at} ease={ease} lead={lead} span={span} />
             ))}
             <Animated.View style={[styles.abs, { width: S, height: S }, heart]}>
               <Heart size={S} weight="fill" color={brand.gradientPink} />
@@ -156,14 +172,18 @@ function FlyingHeart({ from, to, onDone }: { from: Point; to: Point; onDone: () 
   );
 }
 
-function TrailDot({ lag, i, p, at, ease }: { lag: number; i: number; p: { value: number }; at: (t: number) => { x: number; y: number }; ease: (v: number) => number }) {
-  const size = 11 - i * 1.6;
+function TrailDot({ lag, i, p, at, ease, lead, span }: { lag: number; i: number; p: { value: number }; at: (t: number) => { x: number; y: number }; ease: (v: number) => number; lead: number; span: number }) {
+  const size = 12 + i * 4;
   const style = useAnimatedStyle(() => {
-    const t = ease((p.value - 0.12 - lag) / 0.8);
+    const t = ease((p.value - lead - lag) / span);
     const q = at(t);
-    return { opacity: (p.value > 0.14 + lag && p.value < 0.92 ? 0.7 : 0) * (1 - i / 6), transform: [{ translateX: q.x - size / 2 }, { translateY: q.y - size / 2 }] };
+    return { opacity: (p.value > lead + 0.02 + lag && p.value < 0.92 ? 0.6 : 0) * (1 - i / 5.5), transform: [{ translateX: q.x - size / 2 }, { translateY: q.y - size / 2 }] };
   });
-  return <Animated.View style={[styles.abs, { width: size, height: size, borderRadius: size, backgroundColor: TRAIL_COLORS[i] }, style]} />;
+  return (
+    <Animated.View style={[styles.abs, { width: size, height: size }, style]}>
+      <Heart size={size} weight="fill" color={brand.gradientPink} />
+    </Animated.View>
+  );
 }
 
 /**
@@ -171,30 +191,38 @@ function TrailDot({ lag, i, p, at, ease }: { lag: number; i: number; p: { value:
  * and render `layer` anywhere in the same component. Respects reduced motion (does nothing).
  */
 export function useWishlistFlight() {
-  const sourceRef = useRef<View>(null);
+  const sourceRef = useRef<ComponentRef<typeof View>>(null);
   const reduced = useReducedMotion();
-  const [flight, setFlight] = useState<{ from: Point; to: Point } | null>(null);
+  const [flight, setFlight] = useState<{ from: Point; to: Point; big?: boolean } | null>(null);
   const busy = useRef(false);
 
-  const play = useCallback(async () => {
-    if (reduced || busy.current || !sourceRef.current) return;
+  const play = useCallback(async (opts?: { from?: Point; big?: boolean }) => {
+    if (reduced || busy.current || (!opts?.from && !sourceRef.current)) return;
     busy.current = true;
-    const from = await new Promise<Point | null>((res) => sourceRef.current?.measureInWindow((x, y, w, h) => res(w || h ? { x: x + w / 2, y: y + h / 2 } : null)));
+    const from = opts?.from ?? (await new Promise<Point | null>((res) => sourceRef.current?.measureInWindow((x, y, w, h) => res(w || h ? { x: x + w / 2, y: y + h / 2 } : null))));
     const target = targets[targets.length - 1];
     const to = target ? await target.measure() : null;
     if (!from) {
       busy.current = false;
       return;
     }
+    // Tapping the wishlist icon itself: nothing to fly, just let it bounce.
+    if (to && Math.hypot(to.x - from.x, to.y - from.y) < 40) {
+      target.pulse();
+      busy.current = false;
+      return;
+    }
+    const big = !!opts?.big;
     const dest = to ?? { x: from.x, y: from.y - 90 };
-    setFlight({ from, to: dest });
-    if (to) setTimeout(() => target.pulse(), DURATION * 0.86);
+    setFlight({ from, to: dest, big });
+    if (to) setTimeout(() => target.pulse(), (big ? BIG_DURATION : DURATION) * 0.9);
   }, [reduced]);
 
   const layer = flight ? (
     <FlyingHeart
       from={flight.from}
       to={flight.to}
+      big={flight.big}
       onDone={() => {
         busy.current = false;
         setFlight(null);
@@ -206,5 +234,7 @@ export function useWishlistFlight() {
 
 const styles = StyleSheet.create({
   abs: { position: 'absolute', left: 0, top: 0 },
+  plus: { position: 'absolute', top: -10, right: -12, backgroundColor: brand.gradientPink, borderRadius: 9, paddingHorizontal: 5, paddingVertical: 1 },
+  plusText: { color: '#FFFFFF', fontSize: 10, fontWeight: '800' },
   ring: { position: 'absolute', left: 0, top: 0, width: 44, height: 44, borderRadius: 22, borderWidth: 3, borderColor: brand.gradientPink },
 });

@@ -1,10 +1,10 @@
-import { SelectionPlus } from 'phosphor-react-native';
 import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, { Extrapolation, interpolate, SharedValue, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 import { elevation, useTheme } from '../../theme/theme';
 import { PressableScale } from '../common/PressableScale';
+import { SimilarIcon } from '../common/SimilarIcon';
 
 const FOLDED = 38;
 const OPEN = 150;
@@ -38,7 +38,7 @@ export function MoreLikeThis({ onPress, scrolled, scrollY, style }: { onPress: (
   return (
     <PressableScale onPress={onPress} scaleTo={0.94} accessibilityRole="button" accessibilityLabel="More like this" hitSlop={6} style={style}>
       <Animated.View style={[styles.pill, elevation(theme, 1), { backgroundColor: colors.surface, borderColor: colors.border }, pill]}>
-        <SelectionPlus size={20} weight="regular" color={colors.textPrimary} />
+        <SimilarIcon size={20} color={colors.textPrimary} />
         <Animated.Text numberOfLines={1} style={[styles.text, { color: colors.textPrimary }, label]}>More Like This</Animated.Text>
       </Animated.View>
     </PressableScale>

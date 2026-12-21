@@ -9,7 +9,7 @@ import * as Haptics from 'expo-haptics';
 import { useCartCount } from '../../hooks/useCartCount';
 import { cartUi } from '../../store/cartUi';
 import { wishlistStore } from '../../store/persistedSet';
-import { useWishlistFlight } from '../wishlist/WishlistFlight';
+import { useWishlistFlight, WishlistTarget } from '../wishlist/WishlistFlight';
 import { useTheme } from '../../theme/theme';
 import { CartBadge } from '../cart/CartBadge';
 
@@ -66,9 +66,11 @@ export const ProductHeader = forwardRef<HeaderHandle, Props>(function ProductHea
         <Text numberOfLines={1} style={[typography.caption, { flex: 1, textAlign: 'center', color: colors.textSecondary, marginHorizontal: 8 }]}>{breadcrumb ?? ''}</Text>
         <View style={styles.actions}>
           <Glass onPress={share} label="Share product"><ShareNetwork size={19} color={colors.textPrimary} /></Glass>
-          <Glass onPress={toggle} label={saved ? 'Remove from wishlist' : 'Add to wishlist'} selected={saved}>
-            <View ref={flight.sourceRef} collapsable={false}><Animated.View style={heartStyle}><Heart size={20} weight={saved ? 'fill' : 'regular'} color={saved ? colors.accent : colors.textPrimary} /></Animated.View></View>
-          </Glass>
+          <WishlistTarget>
+            <Glass onPress={toggle} label={saved ? 'Remove from wishlist' : 'Add to wishlist'} selected={saved}>
+              <View ref={flight.sourceRef} collapsable={false}><Animated.View style={heartStyle}><Heart size={20} weight={saved ? 'fill' : 'regular'} color={saved ? colors.accent : colors.textPrimary} /></Animated.View></View>
+            </Glass>
+          </WishlistTarget>
           <Glass onPress={() => router.navigate('/cart')} label={`Open bag, ${count} items`}>
             <View ref={bagRef} collapsable={false}>
               <Animated.View style={bagStyle}>

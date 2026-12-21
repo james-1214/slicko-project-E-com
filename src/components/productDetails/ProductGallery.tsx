@@ -103,12 +103,6 @@ export const ProductGallery = memo(forwardRef<GalleryHandle, Props>(function Pro
         ) : spinFrames ? (
           <Product360Viewer frames={spinFrames} />
         ) : null}
-        {/* Counter */}
-        {mode === 'photos' && data.length > 1 ? (
-          <View style={[styles.counter, { backgroundColor: colors.glass, borderColor: colors.glassBorder }]} accessibilityLabel={`Photo ${index + 1} of ${data.length}`}>
-            <Text style={{ color: colors.textPrimary, fontSize: 12, fontWeight: '700' }}>{index + 1}/{data.length}</Text>
-          </View>
-        ) : null}
         {loading && !data.length ? <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.surfaceMuted, opacity: 0.35 }]} pointerEvents="none" /> : null}
       </Animated.View>
       {overlay ? <View pointerEvents="box-none" style={styles.overlay}>{overlay}</View> : null}
@@ -142,7 +136,7 @@ export const ProductGallery = memo(forwardRef<GalleryHandle, Props>(function Pro
 }));
 
 const styles = StyleSheet.create({
-  overlay: { position: 'absolute', right: 14, bottom: 50, alignItems: 'flex-end' },
+  overlay: { position: 'absolute', right: 12, bottom: 12, alignItems: 'flex-end' },
   counter: { position: 'absolute', right: 14, bottom: 14, paddingHorizontal: 11, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth * 2 },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 5, paddingTop: 12 },
   dot: { width: 6, height: 6, borderRadius: 3 },

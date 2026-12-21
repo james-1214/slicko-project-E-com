@@ -1,47 +1,57 @@
 import { router } from 'expo-router';
-import { Package } from 'phosphor-react-native';
-import { useEffect, useState } from 'react';
+import { CaretRight, MapPin, Package } from 'phosphor-react-native';
+import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { PressableScale } from '../../components/common/PressableScale';
 import { ProductImage } from '../../components/profile/ProductImage';
 import { addressActions, useAddresses } from '../../hooks/useAddresses';
 import { getMyOrders, OrderSummary } from '../../services/profile';
+import { brand } from '../../theme/colors';
 import { useTheme } from '../../theme/theme';
 import { formatPrice } from '../../utils/format';
 import { ListScreen } from './ListScreen';
 
-/** Tap an order to see where it is being delivered. */
+/** Status → brand colour (no new colours): on the way = orange, delivered = blue, cancelled = pink. */
+const STATUS_TONE: Record<OrderSummary['status'], string> = { 'On the way': brand.orange, Delivered: brand.blue, Cancelled: brand.pink };
+
+/** The whole card opens the product; the › on the right says so. */
 function OrderRow({ order }: { order: OrderSummary }) {
-  const { colors, typography } = useTheme();
-  const [open, setOpen] = useState(false);
+  const { colors, isDark, typography } = useTheme();
   const { items } = useAddresses();
   const address = items.find((a) => a.isDefault) ?? items[0];
-  const muted = [typography.caption, { color: colors.textSecondary, marginTop: 2 }];
+  const tone = STATUS_TONE[order.status];
+  const open = () => router.push({ pathname: '/product/[id]', params: { id: order.productId } });
 
   return (
-    <View>
-      <PressableScale scaleTo={0.99} onPress={() => setOpen(!open)} accessibilityRole="button" style={styles.row}>
+    <PressableScale scaleTo={0.985} onPress={open} accessibilityRole="button" accessibilityLabel={`${order.title}, ${order.status}, ${order.date}. Opens the product`}>
+      <View style={styles.top}>
+        <View style={[styles.pill, { backgroundColor: tone + (isDark ? '2E' : '1A') }]}>
+          <View style={[styles.dot, { backgroundColor: tone }]} />
+          <Text style={{ color: tone, fontSize: 12, fontWeight: '800' }}>{order.status}</Text>
+        </View>
+        <Text style={[typography.caption, { color: colors.textSecondary }]}>{order.date}</Text>
+      </View>
+
+      <View style={styles.row}>
         <ProductImage id={order.productId} uri={order.imageUrl} imageKey={order.imageKey} style={styles.image} />
         <View style={{ flex: 1 }}>
-          <Text style={[typography.caption, { color: colors.accent, fontWeight: '700' }]}>{order.status}, {order.date}</Text>
-          <Text numberOfLines={1} style={[typography.body, { color: colors.textPrimary, fontWeight: '700' }]}>{order.title}</Text>
-          <Text style={muted}>{order.brand}, {order.variant}</Text>
-          <Text style={[typography.heading, { color: colors.textPrimary, fontSize: 15, marginTop: 4 }]}>{formatPrice(order.total)}</Text>
+          <Text numberOfLines={2} style={[typography.body, { color: colors.textPrimary, fontWeight: '700' }]}>{order.title}</Text>
+          <Text numberOfLines={1} style={[typography.caption, { color: colors.textSecondary, marginTop: 3 }]}>{order.brand} · {order.variant}</Text>
+          <Text style={[typography.heading, { color: colors.textPrimary, fontSize: 16, marginTop: 8 }]}>{formatPrice(order.total)}</Text>
         </View>
-      </PressableScale>
-      {open ? (
-        <View style={[styles.detail, { borderTopColor: colors.border }]}>
-          <Text style={[typography.body, { color: colors.textPrimary, fontWeight: '700' }]}>Delivery address</Text>
-          <Text style={muted}>
-            {address ? `${address.fullName}, ${address.mobile}\n${address.houseNo}, ${address.street}\n${address.city}, ${address.state} ${address.pincode}` : 'No saved address yet'}
-          </Text>
-          <PressableScale onPress={() => router.push({ pathname: '/product/[id]', params: { id: order.productId } })} style={styles.link}>
-            <Text style={{ color: colors.accent, fontWeight: '700' }}>View product</Text>
-          </PressableScale>
+        <View style={[styles.chev, { backgroundColor: isDark ? colors.surfaceMuted : '#FFE5F0' }]}>
+          <CaretRight size={18} weight="bold" color={colors.accent} />
+        </View>
+      </View>
+
+      {order.status === 'On the way' && address ? (
+        <View style={[styles.ship, { borderTopColor: colors.border }]}>
+          <MapPin size={15} weight="fill" color={brand.orange} />
+          <Text numberOfLines={1} style={[typography.caption, { color: colors.textSecondary, flex: 1 }]}>Delivering to {address.city}, {address.state} {address.pincode}</Text>
         </View>
       ) : null}
-    </View>
+    </PressableScale>
   );
 }
 
@@ -53,8 +63,11 @@ export default function OrdersScreen() {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 12 },
-  image: { width: 84, height: 108, borderRadius: 12 },
-  detail: { borderTopWidth: 1, marginTop: 12, paddingTop: 12 },
-  link: { paddingTop: 12 },
+  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
+  dot: { width: 7, height: 7, borderRadius: 4 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  image: { width: 78, height: 100, borderRadius: 14 },
+  chev: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  ship: { flexDirection: 'row', alignItems: 'center', gap: 6, borderTopWidth: StyleSheet.hairlineWidth * 2, marginTop: 14, paddingTop: 12 },
 });
